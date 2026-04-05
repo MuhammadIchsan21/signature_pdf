@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tanda Tangan PDF Digital</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 800px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .step {
+      margin-bottom: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #f8f9fa;
+    }
+
+    .step.active {
+      background: #e3f2fd;
+      border: 2px solid #2196F3;
+    }
+
+    .step h2 {
+      color: #333;
+      font-size: 18px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    .step-number {
+      background: #667eea;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      font-size: 14px;
+    }
+
+    .file-upload {
+      border: 3px dashed #ddd;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .file-upload:hover {
+      border-color: #667eea;
+      background: #f5f5f5;
+    }
+
+    .file-upload.active {
+      border-color: #4CAF50;
+      background: #e8f5e9;
+    }
+
+    .file-info {
+      margin-top: 15px;
+      padding: 10px;
+      background: white;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    #signatureCanvas {
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      cursor: crosshair;
+      display: block;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    .signature-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      justify-content: center;
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button.secondary {
+      background: #6c757d;
+    }
+
+    button.secondary:hover {
+      background: #5a6268;
+    }
+
+    button.success {
+      background: #4CAF50;
+    }
+
+    button.success:hover {
+      background: #45a049;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .config-section {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #555;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .position-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .position-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Tanda Tangan PDF Digital</h1>
+    <p class="subtitle">Tandatangani dokumen PDF Anda dengan mudah dan aman</p>
+
+    <div id="alertContainer"></div>
+
+    <!-- Step 1: Upload PDF -->
+    <div class="step active" id="step1">
+      <h2><span class="step-number">1</span> Upload Dokumen PDF</h2>
+      <div class="file-upload" id="dropZone">
+        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <p style="margin-top: 15px; color: #666;">Klik untuk memilih file PDF atau drag & drop di sini</p>
+        <p style="font-size: 12px; color: #999; margin-top: 5px;">Maksimal 10MB</p>
+        <input type="file" id="pdfFile" accept=".pdf">
+      </div>
+      <div id="fileInfo" class="file-info hidden"></div>
+    </div>
+
+    <!-- Step 2: Buat Tanda Tangan -->
+    <div class="step" id="step2">
+      <h2><span class="step-number">2</span> Buat Tanda Tangan</h2>
+      <canvas id="signatureCanvas" width="600" height="200"></canvas>
+      <div class="signature-controls">
+        <button id="clearBtn" class="secondary">🗑️ Hapus</button>
+        <button id="confirmSignBtn" class="success" disabled>✓ Gunakan Tanda Tangan Ini</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Posisi Tanda Tangan -->
+    <div class="step" id="step3">
+      <h2><span class="step-number">3</span> Atur Posisi Tanda Tangan</h2>
+      <div class="position-grid">
+        <div>
+          <label>Posisi X (dari kiri)</label>
+          <input type="number" id="posX" value="50" min="0">
+        </div>
+        <div>
+          <label>Posisi Y (dari atas)</label>
+          <input type="number" id="posY" value="50" min="0">
+        </div>
+        <div>
+          <label>Lebar</label>
+          <input type="number" id="width" value="200" min="50">
+        </div>
+        <div>
+          <label>Tinggi</label>
+          <input type="number" id="height" value="100" min="30">
+        </div>
+      </div>
+      <div style="margin-top: 20px;">
+        <label>Halaman (0 = halaman pertama)</label>
+        <input type="number" id="pageNum" value="0" min="0">
+      </div>
+    </div>
+
+    <!-- Step 4: Tandatangani -->
+    <div class="step" id="step4">
+      <h2><span class="step-number">4</span> Tandatangani Dokumen</h2>
+      <button id="signBtn" class="success" disabled style="width: 100%;">
+        ✍️ Tandatangani & Download PDF
+      </button>
+    </div>
+
+    <!-- Konfigurasi API -->
+    <div class="config-section" style="margin-top: 40px; padding-top: 30px; border-top: 2px solid #eee;">
+      <h3 style="margin-bottom: 15px; color: #333;">⚙️ Konfigurasi API</h3>
+      <div style="margin-bottom: 15px;">
+        <label>URL API Backend</label>
+        <input type="text" id="apiUrl" value="http://localhost:3000" placeholder="http://localhost:3000">
+      </div>
+      <div>
+        <label>API Key</label>
+        <input type="text" id="apiKey" value="your-secret-api-key-change-this" placeholder="API Key Anda">
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
